@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nicolas Canez — Geospatial Developer & GIS Analyst</title>
+  <meta name="description" content="Portfolio of Nicolas Canez — software engineer turned geospatial developer. QGIS, Python, spatial analysis, and open-source GIS projects." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #171b26;
+      --surface2:  #1e2435;
+      --border:    #2a3045;
+      --green:     #3a9e3f;
+      --green-dim: #2a7a2e;
+      --green-glow:#3a9e3f28;
+      --text:      #e8eaf0;
+      --muted:     #8892a4;
+      --accent:    #58c45e;
+      --grid:      rgba(58,158,63,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID CANVAS BACKGROUND ── */
+    #grid-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .content { position: relative; z-index: 1; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(15,17,23,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+      letter-spacing: 0.02em;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 2.5rem 4rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 .name-geo {
+      color: var(--accent);
+      display: block;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 560px;
+      margin-top: 1.5rem;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+    .hero-sub strong { color: var(--text); font-weight: 500; }
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--green-dim); transform: translateY(-1px); box-shadow: 0 4px 20px var(--green-glow); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2rem 2.5rem;
+    }
+    .stats-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 2rem;
+    }
+    .stat-item { }
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2.5rem; }
+    .section-inner { max-width: 900px; margin: 0 auto; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 1rem;
+    }
+    .section-intro {
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 3rem;
+      font-weight: 300;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--surface); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+    .about-text p {
+      color: var(--muted);
+      margin-bottom: 1rem;
+      font-weight: 300;
+    }
+    .about-text p strong { color: var(--text); font-weight: 500; }
+    .transition-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .tl-item {
+      display: flex;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      position: relative;
+    }
+    .tl-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 20px;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+    .tl-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 3px;
+      position: relative;
+      z-index: 1;
+      transition: border-color 0.2s;
+    }
+    .tl-item.active .tl-dot { border-color: var(--accent); background: var(--green-glow); }
+    .tl-year {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+    .tl-role { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.15rem; }
+    .tl-detail { font-size: 0.8rem; color: var(--muted); }
+
+    /* ── SKILLS ── */
+    #skills { }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .skill-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .skill-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .skill-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.75rem;
+    }
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      letter-spacing: 0.03em;
+    }
+    .tag.highlight { color: var(--accent); border-color: var(--green-dim); background: var(--green-glow); }
+
+    /* ── PROJECTS ── */
+    #projects { background: var(--surface); }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .project-map {
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+      background: var(--surface2);
+    }
+    .project-map canvas { width: 100%; height: 100%; }
+    .project-badge {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      background: rgba(15,17,23,0.85);
+      color: var(--accent);
+      border: 1px solid var(--green-dim);
+      letter-spacing: 0.05em;
+    }
+    .project-body { padding: 1.5rem; }
+    .project-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .project-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; font-weight: 300; }
+    .project-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 1.25rem;
+    }
+    .project-links { display: flex; gap: 0.75rem; }
+    .project-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: opacity 0.2s;
+    }
+    .project-link:hover { opacity: 0.7; }
+
+    /* ── EXPERIENCE ── */
+    #experience { }
+    .exp-list { display: flex; flex-direction: column; gap: 2rem; }
+    .exp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem 2rem;
+    }
+    .exp-role {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .exp-company { color: var(--accent); font-size: 0.875rem; font-weight: 500; margin-bottom: 0.75rem; }
+    .exp-dates {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .exp-bullets { grid-column: 1 / -1; }
+    .exp-bullets li {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      margin-left: 1.2rem;
+      font-weight: 300;
+    }
+    .exp-bullets li strong { color: var(--text); font-weight: 500; }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--surface); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .contact-text h2 { margin-bottom: 1rem; }
+    .contact-text p { color: var(--muted); font-weight: 300; margin-bottom: 2rem; }
+    .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+      color: var(--text);
+      padding: 1rem 1.25rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color 0.2s;
+      font-size: 0.875rem;
+    }
+    .contact-link:hover { border-color: var(--accent); }
+    .contact-link-icon { font-size: 1.2rem; }
+    .contact-link-label { color: var(--muted); font-size: 0.75rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 0 1.25rem; }
+      .nav-links { gap: 1.2rem; }
+      section { padding: 3.5rem 1.25rem; }
+      .hero { padding: 5rem 1.25rem 3rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .exp-card { grid-template-columns: 1fr; }
+      .exp-dates { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="grid-canvas"></canvas>
+
+<div class="content">
+
+  <!-- NAV -->
+  <nav>
+    <span class="nav-logo">nc.geo</span>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <p class="hero-eyebrow">Geospatial Developer & GIS Analyst</p>
+    <h1>
+      Nicolas Canez
+      <span class="name-geo">maps the data.</span>
+    </h1>
+    <p class="hero-sub">
+      Software engineer who crossed over into <strong>spatial analysis and GIS</strong>.
+      I build with QGIS, Python, and open geospatial tools — turning raw geographic data
+      into analysis that actually means something.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-outline">Get in touch</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div class="stat-num">5+</div>
+        <div class="stat-label">Years with GIS tools (QGIS, ArcGIS)</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12+</div>
+        <div class="stat-label">Spatial analysis projects delivered</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Open-source GIS repos on GitHub</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">~8M</div>
+        <div class="stat-label">Records processed via spatial pipelines</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-inner">
+      <p class="section-label">Background</p>
+      <h2 class="section-title">Dev background, geo focus.</h2>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>
+            I started as a full-stack engineer, spending several years building APIs and data pipelines.
+            Around 2020, a project involving location-based data pulled me into the world of <strong>geographic information systems</strong> —
+            and I haven't looked back since.
+          </p>
+          <p>
+            I picked up QGIS first, then ArcGIS Pro, then slowly everything around them: coordinate reference systems,
+            spatial joins, raster analysis, PyQGIS scripting, and eventually satellite imagery processing.
+            The developer background turned out to be a genuine advantage — I could build automation
+            and pipelines that pure analysts couldn't, and I could read and understand spatial data
+            at a level that pure engineers rarely do.
+          </p>
+          <p>
+            Today I work at the intersection: <strong>writing Python that talks to geographic data,
+            building QGIS workflows that non-GIS people can actually use</strong>, and evaluating
+            how spatial concepts translate (or don't) into AI-generated outputs.
+          </p>
+        </div>
+        <div>
+          <p class="section-label" style="margin-bottom:1.5rem;">Career arc</p>
+          <div class="transition-timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div>
+                <div class="tl-year">2016 – 2019</div>
+                <div class="tl-role">Full-Stack Engineer</div>
+                <div class="tl-detail">APIs, databases, data pipelines — no maps yet.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div>
+                <div class="tl-year">2020</div>
+                <div class="tl-role">First GIS project</div>
+                <div class="tl-detail">Location enrichment pipeline; discovered QGIS. Went deep.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div>
+                <div class="tl-year">2021 – 2022</div>
+                <div class="tl-role">Geospatial Analyst (freelance)</div>
+                <div class="tl-detail">Environmental & urban planning analysis projects.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div>
+                <div class="tl-year">2022 – 2024</div>
+                <div class="tl-role">GIS Developer — Cisco Systems</div>
+                <div class="tl-detail">Network infrastructure spatial data; QGIS + Python automation.</div>
+              </div>
+            </div>
+            <div class="tl-item active">
+              <div class="tl-dot"></div>
+              <div>
+                <div class="tl-year">2024 – present</div>
+                <div class="tl-role">Senior GIS Developer — Stripe</div>
+                <div class="tl-detail">Geospatial data infrastructure, spatial analytics at scale.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-inner">
+      <p class="section-label">Toolkit</p>
+      <h2 class="section-title">What I work with.</h2>
+      <p class="section-intro">Five years of accumulated GIS tooling on top of a software engineering base.</p>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="skill-icon">🗺️</div>
+          <div class="skill-name">QGIS</div>
+          <div style="font-size:0.82rem;color:var(--muted);font-weight:300;">Primary GIS platform since 2020. Comfortable with the full surface — raster analysis, vector processing, Model Builder automation, Print Layout cartography, QGIS Atlas for batch maps, and PyQGIS scripting.</div>
+          <div class="skill-tags">
+            <span class="tag highlight">QGIS 3.x</span>
+            <span class="tag highlight">PyQGIS</span>
+            <span class="tag">Model Builder</span>
+            <span class="tag">QGIS Atlas</span>
+            <span class="tag">QGIS2Web</span>
+            <span class="tag">Print Layout</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">🐍</div>
+          <div class="skill-name">Python for Geospatial</div>
+          <div style="font-size:0.82rem;color:var(--muted);font-weight:300;">Build spatial ETL pipelines, automate analysis, and process large datasets programmatically. Comfortable with the full Python GIS stack.</div>
+          <div class="skill-tags">
+            <span class="tag highlight">GeoPandas</span>
+            <span class="tag highlight">Shapely</span>
+            <span class="tag highlight">Rasterio</span>
+            <span class="tag">Fiona</span>
+            <span class="tag">PyProj</span>
+            <span class="tag">GDAL/OGR</span>
+            <span class="tag">Folium</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">🛰️</div>
+          <div class="skill-name">Remote Sensing</div>
+          <div style="font-size:0.82rem;color:var(--muted);font-weight:300;">Satellite imagery acquisition, pre-processing, and classification. Spectral index analysis (NDVI, NDWI, dNBR) for environmental monitoring applications.</div>
+          <div class="skill-tags">
+            <span class="tag highlight">Sentinel-2</span>
+            <span class="tag highlight">Landsat 8/9</span>
+            <span class="tag">Google Earth Engine</span>
+            <span class="tag">MODIS</span>
+            <span class="tag">NDVI / dNBR</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">🗄️</div>
+          <div class="skill-name">Spatial Databases</div>
+          <div style="font-size:0.82rem;color:var(--muted);font-weight:300;">Design and query spatial databases. Write PostGIS queries for proximity, containment, and intersection analysis at scale.</div>
+          <div class="skill-tags">
+            <span class="tag highlight">PostGIS</span>
+            <span class="tag highlight">PostgreSQL</span>
+            <span class="tag">SpatiaLite</span>
+            <span class="tag">GeoJSON</span>
+            <span class="tag">Shapefile</span>
+            <span class="tag">GeoTIFF</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">📐</div>
+          <div class="skill-name">ArcGIS Pro & ESRI</div>
+          <div style="font-size:0.82rem;color:var(--muted);font-weight:300;">Secondary platform used for enterprise GIS workflows, ModelBuilder automation, and compatibility with ESRI-first teams and clients.</div>
+          <div class="skill-tags">
+            <span class="tag">ArcGIS Pro</span>
+            <span class="tag">ArcMap</span>
+            <span class="tag">ArcPy</span>
+            <span class="tag">ModelBuilder</span>
+          </div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon">🌐</div>
+          <div class="skill-name">Web GIS & Visualization</div>
+          <div style="font-size:0.82rem;color:var(--muted);font-weight:300;">Publish interactive maps and spatial dashboards for non-GIS stakeholders using open-source web mapping tools.</div>
+          <div class="skill-tags">
+            <span class="tag">Leaflet</span>
+            <span class="tag">MapLibre GL</span>
+            <span class="tag">Kepler.gl</span>
+            <span class="tag">Mapbox</span>
+            <span class="tag">QGIS2Web</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-inner">
+      <p class="section-label">Work</p>
+      <h2 class="section-title">Projects.</h2>
+      <p class="section-intro">A mix of professional work (sanitized) and personal GIS projects.</p>
+      <div class="projects-grid">
+
+        <div class="project-card">
+          <div class="project-map">
+            <canvas id="map1"></canvas>
+            <span class="project-badge">QGIS · Python</span>
+          </div>
+          <div class="project-body">
+            <div class="project-title">Flood Risk Zone Classifier</div>
+            <div class="project-desc">Automated QGIS workflow that ingests FEMA FIRM flood data, LiDAR-derived DEMs, and impervious surface rasters to generate composite flood risk scores at the parcel level. Runs via PyQGIS CLI with no GUI required.</div>
+            <div class="project-stack">
+              <span class="tag highlight">QGIS</span>
+              <span class="tag highlight">PyQGIS</span>
+              <span class="tag">PostGIS</span>
+              <span class="tag">Rasterio</span>
+              <span class="tag">DEM analysis</span>
+            </div>
+            <div class="project-links">
+              <a href="https://github.com/ncanez" class="project-link">↗ GitHub</a>
+              <a href="#" class="project-link" onclick="return false;">↗ Write-up</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-map">
+            <canvas id="map2"></canvas>
+            <span class="project-badge">Sentinel-2 · GEE</span>
+          </div>
+          <div class="project-body">
+            <div class="project-title">Burn Scar Recovery Monitor</div>
+            <div class="project-desc">Semi-automated pipeline combining Google Earth Engine and QGIS to track post-wildfire vegetation recovery using Sentinel-2 dNBR differencing. Generates weekly GeoTIFF outputs and summary statistics for field teams.</div>
+            <div class="project-stack">
+              <span class="tag highlight">Google Earth Engine</span>
+              <span class="tag highlight">QGIS</span>
+              <span class="tag">Sentinel-2</span>
+              <span class="tag">dNBR</span>
+              <span class="tag">GeoPandas</span>
+            </div>
+            <div class="project-links">
+              <a href="https://github.com/ncanez" class="project-link">↗ GitHub</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-map">
+            <canvas id="map3"></canvas>
+            <span class="project-badge">PostGIS · Leaflet</span>
+          </div>
+          <div class="project-body">
+            <div class="project-title">Urban Green Space Equity Map</div>
+            <div class="project-desc">Interactive web map analysing park access equity across census tracts using QGIS, NDVI-derived green space polygons, and ACS demographic data. Published with QGIS2Web and Leaflet; data pipeline in Python.</div>
+            <div class="project-stack">
+              <span class="tag highlight">QGIS</span>
+              <span class="tag">NDVI</span>
+              <span class="tag highlight">Leaflet</span>
+              <span class="tag">PostGIS</span>
+              <span class="tag">Census TIGER</span>
+            </div>
+            <div class="project-links">
+              <a href="https://github.com/ncanez" class="project-link">↗ GitHub</a>
+              <a href="#" class="project-link" onclick="return false;">↗ Live map</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-map">
+            <canvas id="map4"></canvas>
+            <span class="project-badge">ArcGIS · Python</span>
+          </div>
+          <div class="project-body">
+            <div class="project-title">Network Infrastructure Mapper</div>
+            <div class="project-desc">Built at Cisco: a spatial data pipeline that ingests network device inventory (lat/lng, capacity, status) and produces daily QGIS-ready GeoJSON layers for operations dashboards. Replaced manual quarterly map updates.</div>
+            <div class="project-stack">
+              <span class="tag highlight">Python</span>
+              <span class="tag highlight">QGIS</span>
+              <span class="tag">GeoJSON</span>
+              <span class="tag">PostgreSQL</span>
+              <span class="tag">Shapely</span>
+            </div>
+            <div class="project-links">
+              <a href="#" class="project-link" onclick="return false;">↗ Case study (NDA)</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="section-inner">
+      <p class="section-label">History</p>
+      <h2 class="section-title">Where I've worked.</h2>
+      <div class="exp-list">
+
+        <div class="exp-card">
+          <div>
+            <div class="exp-role">Senior GIS Developer</div>
+            <div class="exp-company">Stripe — San Francisco, CA (Remote)</div>
+          </div>
+          <div class="exp-dates">2024 – Present</div>
+          <ul class="exp-bullets">
+            <li>Building geospatial data infrastructure to support location-based compliance and merchant risk analysis across 195+ countries.</li>
+            <li>Developed <strong>QGIS-based QA workflows</strong> for validating country/region boundary datasets updated against authoritative sources (Natural Earth, OSM, UN SALB).</li>
+            <li>Write PyQGIS and GeoPandas pipelines that process ~4M merchant location records monthly, flagging coordinate anomalies and jurisdiction mismatches.</li>
+          </ul>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <div class="exp-role">GIS Developer</div>
+            <div class="exp-company">Cisco Systems — San Jose, CA</div>
+          </div>
+          <div class="exp-dates">2022 – 2024</div>
+          <ul class="exp-bullets">
+            <li>Owned spatial data layer for global network infrastructure: 4,000+ device locations across 60 countries, managed in QGIS + PostGIS.</li>
+            <li>Built automated QGIS Model Builder pipelines for quarterly network coverage maps; reduced production time from 3 days to 4 hours.</li>
+            <li>Delivered web map dashboards (MapLibre GL + FastAPI backend) consumed by three internal NOC teams for real-time fault visualization.</li>
+          </ul>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <div class="exp-role">Geospatial Analyst (Freelance)</div>
+            <div class="exp-company">Independent — Remote</div>
+          </div>
+          <div class="exp-dates">2020 – 2022</div>
+          <ul class="exp-bullets">
+            <li>Delivered QGIS-based land-cover classification and change detection analyses for environmental consulting clients.</li>
+            <li>Processed Sentinel-2 and Landsat imagery for vegetation monitoring studies; produced cartographic deliverables for permit applications.</li>
+            <li>Introduced to GIS through a location enrichment project at a previous employer — built first QGIS workflows to geocode and spatially join 500K+ records.</li>
+          </ul>
+        </div>
+
+        <div class="exp-card">
+          <div>
+            <div class="exp-role">Software Engineer</div>
+            <div class="exp-company">Twilio — San Francisco, CA</div>
+          </div>
+          <div class="exp-dates">2018 – 2022</div>
+          <ul class="exp-bullets">
+            <li>Full-stack engineer on developer experience team; built APIs and data pipelines — <strong>no GIS yet</strong>, but strong data and backend fundamentals.</li>
+            <li>This background became the foundation for geospatial work: understanding projections, coordinate systems, and spatial indexing came naturally.</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="contact-grid">
+        <div class="contact-text">
+          <p class="section-label">Contact</p>
+          <h2 class="section-title">Let's talk maps.</h2>
+          <p>Open to GIS consulting, spatial data projects, and AI research collaborations involving geospatial domain expertise.</p>
+          <a href="mailto:nicolascanez9@gmail.com" class="btn btn-primary">Send an email</a>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:nicolascanez9@gmail.com" class="contact-link">
+            <span class="contact-link-icon">✉️</span>
+            <div>
+              <div>nicolascanez9@gmail.com</div>
+              <div class="contact-link-label">Email</div>
+            </div>
+          </a>
+          <a href="https://github.com/ncanez" class="contact-link" target="_blank" rel="noopener">
+            <span class="contact-link-icon">🐙</span>
+            <div>
+              <div>github.com/ncanez</div>
+              <div class="contact-link-label">GitHub — open-source GIS repos</div>
+            </div>
+          </a>
+          <a href="https://linkedin.com/in/nicolas-canez" class="contact-link" target="_blank" rel="noopener">
+            <span class="contact-link-icon">💼</span>
+            <div>
+              <div>linkedin.com/in/nicolas-canez</div>
+              <div class="contact-link-label">LinkedIn</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Nicolas Canez &nbsp;·&nbsp; Built with HTML, CSS & a deep appreciation for coordinate reference systems.</p>
+  </footer>
+
+</div><!-- /content -->
+
+<script>
+// ── COORDINATE GRID CANVAS BACKGROUND ──────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('grid-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, animFrame;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let offset = 0;
+  const CELL = 60;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    offset = (offset + 0.15) % CELL;
+
+    ctx.strokeStyle = 'rgba(58,158,63,0.09)';
+    ctx.lineWidth = 1;
+
+    // Vertical lines
+    for (let x = (offset % CELL); x < W; x += CELL) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    // Horizontal lines
+    for (let y = (offset % CELL); y < H; y += CELL) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Coordinate labels at intersections (sparse)
+    ctx.fillStyle = 'rgba(58,158,63,0.18)';
+    ctx.font = '9px Space Mono, monospace';
+    let xi = 0;
+    for (let x = (offset % CELL); x < W; x += CELL * 4) {
+      let yi = 0;
+      for (let y = (offset % CELL); y < H; y += CELL * 4) {
+        const lng = (-122.4 + xi * 0.05).toFixed(2);
+        const lat = (37.7  + yi * 0.03).toFixed(2);
+        ctx.fillText(`${lat},${lng}`, x + 3, y - 3);
+        yi++;
+      }
+      xi++;
+    }
+
+    animFrame = requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── PROJECT MAP THUMBNAILS ──────────────────────────────────────────────────
+function drawMapThumb(canvasId, seed, style) {
+  const el = document.getElementById(canvasId);
+  if (!el) return;
+  const ctx = el.getContext('2d');
+  const W = el.parentElement.clientWidth || 400;
+  const H = 160;
+  el.width = W; el.height = H;
+
+  // Background
+  ctx.fillStyle = style.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = style.grid;
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Pseudo-random seeded shapes (polygons mimicking land parcels / zones)
+  let r = seed;
+  function rnd() { r = (r * 16807 + 0) % 2147483647; return (r - 1) / 2147483646; }
+
+  for (let i = 0; i < 14; i++) {
+    const cx = rnd() * W;
+    const cy = rnd() * H;
+    const pts = Math.floor(rnd() * 3) + 4;
+    const radius = 20 + rnd() * 40;
+    ctx.beginPath();
+    for (let p = 0; p < pts; p++) {
+      const angle = (p / pts) * Math.PI * 2 + rnd() * 0.5;
+      const r2 = radius * (0.6 + rnd() * 0.6);
+      const x = cx + Math.cos(angle) * r2;
+      const y2 = cy + Math.sin(angle) * r2;
+      p === 0 ? ctx.moveTo(x, y2) : ctx.lineTo(x, y2);
+    }
+    ctx.closePath();
+    ctx.fillStyle = style.fills[i % style.fills.length];
+    ctx.fill();
+    ctx.strokeStyle = style.stroke;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+
+  // A few "road" lines
+  ctx.strokeStyle = style.road;
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(rnd() * W, rnd() * H);
+    ctx.bezierCurveTo(rnd()*W, rnd()*H, rnd()*W, rnd()*H, rnd()*W, rnd()*H);
+    ctx.stroke();
+  }
+
+  // Dot markers
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.arc(rnd()*W, rnd()*H, 3, 0, Math.PI*2);
+    ctx.fillStyle = style.dot;
+    ctx.fill();
+  }
+}
+
+window.addEventListener('load', () => {
+  drawMapThumb('map1', 42, {
+    bg: '#131a22', grid: 'rgba(58,158,63,0.08)',
+    fills: ['rgba(30,90,160,0.25)','rgba(20,70,130,0.15)','rgba(40,110,180,0.20)','rgba(10,50,100,0.10)'],
+    stroke: 'rgba(58,158,63,0.3)', road: 'rgba(200,220,255,0.15)', dot: '#3a9e3f'
+  });
+  drawMapThumb('map2', 137, {
+    bg: '#1a1208', grid: 'rgba(200,100,30,0.08)',
+    fills: ['rgba(200,60,20,0.30)','rgba(180,100,20,0.20)','rgba(140,140,20,0.15)','rgba(60,140,40,0.15)'],
+    stroke: 'rgba(220,100,30,0.4)', road: 'rgba(255,220,150,0.12)', dot: '#e07030'
+  });
+  drawMapThumb('map3', 88, {
+    bg: '#0d1a12', grid: 'rgba(58,158,63,0.08)',
+    fills: ['rgba(30,140,60,0.30)','rgba(20,100,50,0.20)','rgba(60,180,80,0.15)','rgba(10,80,30,0.10)'],
+    stroke: 'rgba(58,158,63,0.4)', road: 'rgba(180,220,180,0.15)', dot: '#58c45e'
+  });
+  drawMapThumb('map4', 211, {
+    bg: '#0f1420', grid: 'rgba(80,120,220,0.08)',
+    fills: ['rgba(60,100,200,0.25)','rgba(40,80,180,0.18)','rgba(80,120,220,0.15)','rgba(20,60,160,0.10)'],
+    stroke: 'rgba(80,130,220,0.4)', road: 'rgba(160,190,255,0.2)', dot: '#6090ff'
+  });
+});
+
+// ── SCROLL REVEAL ───────────────────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.skill-card, .project-card, .exp-card, .stat-item').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(18px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+
+</body>
+</html>
